@@ -15,7 +15,8 @@ import {
   Zap
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import React, { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import React, { useEffect, useMemo, useState } from "react";
 import { PhoneFinderModal } from "../components/ai-finder/PhoneFinderModal";
 import { withBasePath } from "../lib/site";
 
@@ -78,13 +79,13 @@ import { PromoBanner } from "../components/home/PromoBanner";
 import { FloatingWhatsApp } from "../components/layout/FloatingWhatsApp";
 import { Footer } from "../components/layout/Footer";
 import { Navbar } from "../components/layout/Navbar";
-import { ProductDetailsModal } from "../components/product/ProductDetailsModal";
 import { useDubaiStore } from "../lib/store";
-import { CategoryId, Product } from "../lib/types";
+import { Product } from "../lib/types";
 import { DUBAI_STORE_PHONE_DISPLAY, getGeneralWhatsAppUrl } from "../lib/whatsapp";
 import { SafeWrapper } from "../components/ui/ErrorBoundary";
 
 export default function HomePage() {
+  const router = useRouter();
   const {
     products,
     categories,
@@ -101,7 +102,6 @@ export default function HomePage() {
 
   // Modals & Drawers State
   const [showEntrance, setShowEntrance] = useState(true);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isAIFinderOpen, setIsAIFinderOpen] = useState(false);
@@ -110,18 +110,50 @@ export default function HomePage() {
   const [searchQuery, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedBrand, setSelectedBrand] = useState("الكل");
+  const [selectedCondition, setSelectedCondition] = useState("all");
+  const [selectedModel, setSelectedModel] = useState("الكل");
+  const [selectedColor, setSelectedColor] = useState("الكل");
   const [selectedStorage, setSelectedStorage] = useState("الكل");
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 90000]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 120000]);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [discountedOnly, setDiscountedOnly] = useState(false);
   const [sortBy, setSortBy] = useState("popularity");
+
+  // Sync URL query params if navigated from product/category pages
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("search");
+    const deals = params.get("deals");
+    const cond = params.get("condition");
+    const cat = params.get("category");
+    if (q) {
+      setSearchTerm(q);
+      setShowEntrance(false);
+    }
+    if (deals === "1") {
+      setDiscountedOnly(true);
+      setShowEntrance(false);
+    }
+    if (cond === "new" || cond === "used") {
+      setSelectedCondition(cond);
+      setShowEntrance(false);
+    }
+    if (cat) {
+      setSelectedCategory(cat);
+      setShowEntrance(false);
+    }
+  }, []);
 
   const resetFilters = () => {
     setSearchTerm("");
     setSelectedCategory("all");
     setSelectedBrand("الكل");
+    setSelectedCondition("all");
+    setSelectedModel("الكل");
+    setSelectedColor("الكل");
     setSelectedStorage("الكل");
-    setPriceRange([0, 90000]);
+    setPriceRange([0, 120000]);
     setInStockOnly(false);
     setDiscountedOnly(false);
     setSortBy("popularity");
@@ -142,9 +174,15 @@ export default function HomePage() {
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase().trim();
           const matchName = p.name.toLowerCase().includes(q);
+          const matchEn = p.nameEnglish?.toLowerCase().includes(q) || false;
           const matchBrand = p.brand.toLowerCase().includes(q);
+          const matchModel = p.modelFamily?.toLowerCase().includes(q) || false;
+          const matchCode = p.officialModelCode?.toLowerCase().includes(q) || false;
           const matchDesc = p.description.toLowerCase().includes(q);
-          if (!matchName && !matchBrand && !matchDesc) return false;
+          const matchTag = p.tags?.some((t) => t.toLowerCase().includes(q)) || false;
+          if (!matchName && !matchEn && !matchBrand && !matchModel && !matchCode && !matchDesc && !matchTag) {
+            return false;
+          }
         }
 
         // Category
@@ -152,9 +190,39 @@ export default function HomePage() {
           return false;
         }
 
+        // Condition (new / used)
+        if (selectedCondition !== "all" && p.condition !== selectedCondition) {
+          return false;
+        }
+
         // Brand
         if (selectedBrand !== "الكل" && p.brand !== selectedBrand) {
           return false;
+        }
+
+        // Model Family
+        if (selectedModel !== "الكل") {
+          const family = (p.modelFamily || "").toLowerCase();
+          const enName = (p.nameEnglish || "").toLowerCase();
+          const target = selectedModel.toLowerCase();
+          if (selectedModel === "iPhone X") {
+            if (family !== "iphone x" && !enName.includes("iphone x ") && !enName.endsWith("iphone x")) {
+              return false;
+            }
+          } else if (family !== target && !enName.includes(target)) {
+            return false;
+          }
+        }
+
+        // Color
+        if (selectedColor !== "الكل") {
+          const targetColor = selectedColor.toLowerCase();
+          const hasColor = p.colors?.some(
+            (c) =>
+              c.name.includes(selectedColor) ||
+              (c.nameEnglish || "").toLowerCase().includes(targetColor)
+          );
+          if (!hasColor) return false;
         }
 
         // Storage
@@ -198,6 +266,9 @@ export default function HomePage() {
     searchQuery,
     selectedCategory,
     selectedBrand,
+    selectedCondition,
+    selectedModel,
+    selectedColor,
     selectedStorage,
     priceRange,
     inStockOnly,
@@ -206,12 +277,11 @@ export default function HomePage() {
   ]);
 
   const handleOpenProduct = (product: Product) => {
-    setSelectedProduct(product);
+    router.push(`/product/${product.id}`);
   };
 
   const handleOpenProductById = (productId: string) => {
-    const p = products.find((item) => item.id === productId);
-    if (p) setSelectedProduct(p);
+    router.push(`/product/${productId}`);
   };
 
   const currentCategoryTitle = useMemo(() => {
@@ -307,7 +377,7 @@ export default function HomePage() {
                 {currentCategoryTitle}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-                متوفر {filteredProducts.length} منتج أصلي وجديد بالضمان الفوري.
+                متوفر {filteredProducts.length} منتج أصلي (جديد وكسر زيرو وإكسسوارات) بالضمان الفوري.
               </p>
             </div>
 
@@ -329,6 +399,12 @@ export default function HomePage() {
               onSelectCategory={setSelectedCategory}
               selectedBrand={selectedBrand}
               onSelectBrand={setSelectedBrand}
+              selectedCondition={selectedCondition}
+              onSelectCondition={setSelectedCondition}
+              selectedModel={selectedModel}
+              onSelectModel={setSelectedModel}
+              selectedColor={selectedColor}
+              onSelectColor={setSelectedColor}
               selectedStorage={selectedStorage}
               onSelectStorage={setSelectedStorage}
               priceRange={priceRange}
@@ -498,18 +574,7 @@ export default function HomePage() {
       {/* 8. Floating WhatsApp Widget */}
       <FloatingWhatsApp />
 
-      {/* 9. Product Details Modal */}
-      <ProductDetailsModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-        onAddToCart={(p, color, storage, qty) => addToCart(p, color, storage, qty)}
-        isWishlisted={selectedProduct ? wishlist.includes(selectedProduct.id) : false}
-        onToggleWishlist={toggleWishlist}
-        allProducts={products}
-        onOpenProduct={(p) => setSelectedProduct(p)}
-      />
-
-      {/* 10. Cart Drawer */}
+      {/* 9. Cart Drawer */}
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}

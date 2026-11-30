@@ -24,7 +24,6 @@ import { CartDrawer } from "../../../components/cart/CartDrawer";
 import { FloatingWhatsApp } from "../../../components/layout/FloatingWhatsApp";
 import { Footer } from "../../../components/layout/Footer";
 import { Navbar } from "../../../components/layout/Navbar";
-import { ProductDetailsModal } from "../../../components/product/ProductDetailsModal";
 import { INITIAL_CATEGORIES } from "../../../lib/seed-data";
 import { useDubaiStore } from "../../../lib/store";
 import { CategoryId, Product } from "../../../lib/types";
@@ -63,7 +62,6 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
   }, [categories, categoryParam]);
 
   // Modals & Drawers State
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isAIFinderOpen, setIsAIFinderOpen] = useState(false);
@@ -72,7 +70,8 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
   const [inCatSearch, setInCatSearch] = useState("");
   const [selectedBrand, setSelectedBrand] = useState("الكل");
   const [selectedStorage, setSelectedStorage] = useState("الكل");
-  const [maxPrice, setMaxPrice] = useState<number>(90000);
+  const [selectedColor, setSelectedColor] = useState("الكل");
+  const [maxPrice, setMaxPrice] = useState<number>(120000);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [discountedOnly, setDiscountedOnly] = useState(false);
   const [sortBy, setSortBy] = useState("popularity");
@@ -82,7 +81,8 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
     setInCatSearch("");
     setSelectedBrand("الكل");
     setSelectedStorage("الكل");
-    setMaxPrice(90000);
+    setSelectedColor("الكل");
+    setMaxPrice(120000);
     setInStockOnly(false);
     setDiscountedOnly(false);
     setSortBy("popularity");
@@ -120,9 +120,11 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
         if (inCatSearch.trim()) {
           const q = inCatSearch.toLowerCase().trim();
           const matchName = p.name.toLowerCase().includes(q);
+          const matchEn = p.nameEnglish?.toLowerCase().includes(q) || false;
           const matchBrand = p.brand.toLowerCase().includes(q);
+          const matchCode = p.officialModelCode?.toLowerCase().includes(q) || false;
           const matchDesc = p.description.toLowerCase().includes(q);
-          if (!matchName && !matchBrand && !matchDesc) return false;
+          if (!matchName && !matchEn && !matchBrand && !matchCode && !matchDesc) return false;
         }
 
         // Brand
@@ -135,6 +137,17 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
           if (!p.storageOptions || !p.storageOptions.includes(selectedStorage)) {
             return false;
           }
+        }
+
+        // Color
+        if (selectedColor !== "الكل") {
+          const targetColor = selectedColor.toLowerCase();
+          const hasColor = p.colors?.some(
+            (c) =>
+              c.name.includes(selectedColor) ||
+              (c.nameEnglish || "").toLowerCase().includes(targetColor)
+          );
+          if (!hasColor) return false;
         }
 
         // Price
@@ -170,6 +183,7 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
     inCatSearch,
     selectedBrand,
     selectedStorage,
+    selectedColor,
     maxPrice,
     inStockOnly,
     discountedOnly,
@@ -177,12 +191,12 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
   ]);
 
   const handleOpenProduct = (product: Product) => {
-    setSelectedProduct(product);
+    router.push(`/product/${product.id}`);
   };
 
   const handleOpenProductById = (productId: string) => {
-    const p = products.find((item) => item.id === productId);
-    if (p) setSelectedProduct(p);
+    setIsCartOpen(false);
+    router.push(`/product/${productId}`);
   };
 
   return (
@@ -201,7 +215,7 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
           if (catId === "all") router.push("/#catalog-section");
           else router.push(`/products/${catId}`);
         }}
-        onSelectDealsOnly={() => router.push("/#catalog-section")}
+        onSelectDealsOnly={() => router.push("/?deals=1#catalog-section")}
       />
 
       {/* Main Content */}
@@ -409,7 +423,7 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
                   عروض وخصومات فقط
                 </button>
 
-                {(inCatSearch || selectedBrand !== "الكل" || selectedStorage !== "الكل" || inStockOnly || discountedOnly) && (
+                {(inCatSearch || selectedBrand !== "الكل" || selectedStorage !== "الكل" || selectedColor !== "الكل" || maxPrice < 120000 || inStockOnly || discountedOnly) && (
                   <button
                     onClick={resetFilters}
                     className="p-1.5 text-slate-400 hover:text-slate-800 transition-colors"
@@ -418,6 +432,25 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
                     <RotateCcw className="w-4 h-4" />
                   </button>
                 )}
+              </div>
+            </div>
+
+            {/* Price Range Bar inside category */}
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="font-black text-slate-700">الحد الأقصى للسعر:</span>
+                <span className="font-black text-[#00C2CB]">
+                  {maxPrice >= 120000 ? "الكل" : `${maxPrice.toLocaleString()} ج.م`}
+                </span>
+                <input
+                  type="range"
+                  min={500}
+                  max={120000}
+                  step={500}
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(Number(e.target.value))}
+                  className="w-40 sm:w-56 accent-[#00C2CB] cursor-pointer"
+                />
               </div>
             </div>
           </div>
@@ -473,17 +506,6 @@ export default function CategoryClient({ categoryParam }: { categoryParam: strin
 
       {/* Floating WhatsApp */}
       <FloatingWhatsApp />
-
-      {/* Product Details Modal */}
-      <ProductDetailsModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-        onAddToCart={(p, color, storage, qty) => addToCart(p, color, storage, qty)}
-        isWishlisted={selectedProduct ? wishlist.includes(selectedProduct.id) : false}
-        onToggleWishlist={toggleWishlist}
-        allProducts={products}
-        onOpenProduct={(p) => setSelectedProduct(p)}
-      />
 
       {/* Cart Drawer */}
       <CartDrawer

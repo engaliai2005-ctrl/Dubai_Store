@@ -1,7 +1,8 @@
 "use client";
 
-import { Check, Heart, MessageCircle, Star } from "lucide-react";
+import { Check, Heart, MessageCircle, Star, Battery, ShieldCheck } from "lucide-react";
 import React, { useState } from "react";
+import Link from "next/link";
 import { Product } from "../../lib/types";
 import { getProductWhatsAppUrl } from "../../lib/whatsapp";
 
@@ -44,11 +45,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     onToggleWishlist(product.id);
   };
 
-  const imgSrc = imgError
-    ? FALLBACK_IMG
-    : product.images?.[0] || FALLBACK_IMG;
-
+  const imgSrc = imgError ? FALLBACK_IMG : product.images?.[0] || FALLBACK_IMG;
   const isAvailable = product.isAvailable && product.stock > 0;
+  const isUsed = product.condition === "used";
 
   return (
     <div
@@ -62,17 +61,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Top Badges & Wishlist */}
       <div className="absolute top-2.5 inset-x-2.5 z-10 flex items-center justify-between pointer-events-none">
         <div className="flex items-center gap-1.5 flex-wrap">
+          {isUsed ? (
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-500 text-white shadow-xs flex items-center gap-1">
+              {product.usedDetails ? (
+                <>
+                  <Battery className="w-3 h-3 text-white" />
+                  <span>كسر زيرو ({product.usedDetails.batteryHealth}%)</span>
+                </>
+              ) : (
+                <span>مستعمل كسر زيرو</span>
+              )}
+            </span>
+          ) : (
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-600 text-white shadow-xs flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3" />
+              <span>جديد بالكرتونة</span>
+            </span>
+          )}
+
           {product.discountPercentage && product.discountPercentage > 0 ? (
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-xs">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-xs">
               خصم {product.discountPercentage}%
             </span>
           ) : null}
-
-          {product.isNewArrival && (
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-[#F0FDFA] text-[#00C2CB] border border-[#00C2CB]/30">
-              جديد
-            </span>
-          )}
         </div>
 
         {/* Wishlist Button */}
@@ -170,12 +181,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {/* Action Buttons */}
           <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => onOpenDetails(product)}
-              className="py-2.5 px-2.5 rounded-xl bg-slate-900 hover:bg-[#00C2CB] text-white text-[11px] sm:text-xs font-black transition-colors text-center min-h-[40px]"
+            <Link
+              href={`/product/${product.id}`}
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+              className="py-2.5 px-2.5 rounded-xl bg-slate-900 hover:bg-[#00C2CB] text-white text-[11px] sm:text-xs font-black transition-colors text-center min-h-[40px] flex items-center justify-center"
             >
-              التفاصيل
-            </button>
+              عرض وتحديد
+            </Link>
 
             <button
               onClick={handleWhatsApp}
@@ -191,4 +205,3 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     </div>
   );
 };
-

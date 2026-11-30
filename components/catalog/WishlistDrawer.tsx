@@ -99,10 +99,11 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                   <div className="flex items-center gap-2 mt-2">
                     <button
                       onClick={() => onAddToCart(product)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-[#00C2CB] text-white text-[11px] font-bold flex items-center gap-1 transition-colors"
+                      disabled={!product.isAvailable || product.stock <= 0}
+                      className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-[#00C2CB] text-white text-[11px] font-bold flex items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <ShoppingBag className="w-3 h-3" />
-                      <span>ضيف للسلة</span>
+                      <span>{!product.isAvailable || product.stock <= 0 ? "نفد" : "ضيف للسلة"}</span>
                     </button>
 
                     <a

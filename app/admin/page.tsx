@@ -6,6 +6,8 @@ import {
   ArrowRight,
   Boxes,
   CheckCircle2,
+  ChevronDown,
+  Clock,
   DollarSign,
   Download,
   Edit,
@@ -16,18 +18,22 @@ import {
   LayoutDashboard,
   Lock,
   LogOut,
+  MessageCircle,
   Package,
   Plus,
   RefreshCw,
   Search,
   Settings,
   ShieldAlert,
+  ShoppingBag,
   Sparkles,
   Store,
   Tag,
   Trash2,
   TrendingUp,
   Upload,
+  Users,
+  X,
   XCircle
 } from "lucide-react";
 import Link from "next/link";
@@ -38,27 +44,71 @@ import { ProductFormModal } from "../../components/admin/ProductFormModal";
 import { DubaiStoreLogo } from "../../components/ui/Logo";
 import { INITIAL_CATEGORIES } from "../../lib/seed-data";
 import { useDubaiStore } from "../../lib/store";
-import { Category, CategoryId, Product } from "../../lib/types";
+import { Customer, Order, OrderStatus, Product } from "../../lib/types";
 
-type AdminTab = "overview" | "products" | "categories" | "inventory" | "promotions" | "settings";
+type AdminTab =
+  | "overview"
+  | "products"
+  | "orders"
+  | "customers"
+  | "reports"
+  | "categories"
+  | "inventory"
+  | "promotions"
+  | "settings";
+
+const ORDER_STAT_CARD_CLASSES: Record<
+  "pending" | "confirmed" | "shipped" | "delivered",
+  { label: string; box: string; count: string; text: string }
+> = {
+  pending: {
+    label: "قيد الانتظار",
+    box: "bg-amber-50 border-amber-200",
+    count: "text-amber-700",
+    text: "text-amber-700",
+  },
+  confirmed: {
+    label: "مؤكد",
+    box: "bg-blue-50 border-blue-200",
+    count: "text-blue-700",
+    text: "text-blue-700",
+  },
+  shipped: {
+    label: "تم الشحن",
+    box: "bg-orange-50 border-orange-200",
+    count: "text-orange-700",
+    text: "text-orange-700",
+  },
+  delivered: {
+    label: "تم التسليم",
+    box: "bg-emerald-50 border-emerald-200",
+    count: "text-emerald-700",
+    text: "text-emerald-700",
+  },
+};
 
 export default function AdminPage() {
   const {
     products,
     categories,
+    orders,
     isAdminLoggedIn,
     adminLogin,
     adminLogout,
-    adminGetLockoutInfo,
     addProduct,
     updateProduct,
     deleteProduct,
     toggleProductStock,
+    updateProductStock,
+    updateProductPrice,
+    updateVariantStock,
     bulkApplyDiscount,
     resetCatalogToDemo,
     importProductsJSON,
     addCategory,
     deleteCategory,
+    updateOrderStatus,
+    deleteOrder,
   } = useDubaiStore();
 
   // Active Sidebar Tab
@@ -78,6 +128,19 @@ export default function AdminPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [filterCondition, setFilterCondition] = useState<"all" | "new" | "used">("all");
+
+  // Orders Filters & Selected Order Details
+  const [orderSearch, setOrderSearch] = useState("");
+  const [orderStatusFilter, setOrderStatusFilter] = useState<"all" | OrderStatus>("all");
+  const [viewingOrder, setViewingOrder] = useState<Order | null>(null);
+
+  // Customers Search
+  const [customerSearch, setCustomerSearch] = useState("");
+
+  // Inventory Variant Editor expansion
+  const [expandedInventoryId, setExpandedInventoryId] = useState<string | null>(null);
+  const [inventorySearch, setInventorySearch] = useState("");
 
   // Bulk Discount in Tab State
   const [promoCategory, setPromoCategory] = useState("all");
@@ -195,8 +258,121 @@ export default function AdminPage() {
         ? product.isAvailable && product.stock > 0
         : !product.isAvailable || product.stock === 0;
 
-    return matchesSearch && matchesCategory && matchesStatus;
+    const matchesCondition =
+      filterCondition === "all" ||
+      (filterCondition === "new" ? product.condition !== "used" : product.condition === "used");
+
+    return matchesSearch && matchesCategory && matchesStatus && matchesCondition;
   });
+
+  // Filtered Orders
+  const filteredOrders = (orders || []).filter((order) => {
+    const matchesSearch =
+      orderSearch === "" ||
+      order.customerName.includes(orderSearch) ||
+      order.customerPhone.includes(orderSearch) ||
+      order.orderNumber.includes(orderSearch);
+    const matchesStatus = orderStatusFilter === "all" || order.status === orderStatusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  // Derive Customers from Orders
+  const customersMap = new Map<string, Customer>();
+  (orders || []).forEach((order) => {
+    const key = order.customerPhone.trim();
+    const existing = customersMap.get(key);
+    const orderTotal = order.status !== "cancelled" ? order.totalAmount : 0;
+    if (!existing) {
+      customersMap.set(key, {
+        phone: key,
+        name: order.customerName,
+        governorate: order.governorate,
+        address: order.address,
+        ordersCount: 1,
+        totalSpent: orderTotal,
+        lastOrderDate: order.createdAt,
+      });
+    } else {
+      existing.ordersCount += 1;
+      existing.totalSpent += orderTotal;
+      if (new Date(order.createdAt) > new Date(existing.lastOrderDate)) {
+        existing.lastOrderDate = order.createdAt;
+        existing.name = order.customerName;
+        existing.governorate = order.governorate;
+        existing.address = order.address;
+      }
+    }
+  });
+  const allCustomers = Array.from(customersMap.values()).sort(
+    (a, b) => b.totalSpent - a.totalSpent
+  );
+  const filteredCustomers = allCustomers.filter(
+    (c) =>
+      !customerSearch.trim() ||
+      c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
+      c.phone.includes(customerSearch.trim()) ||
+      c.governorate.includes(customerSearch.trim())
+  );
+
+  // Best Sellers & Sales Analytics
+  const activeOrders = (orders || []).filter((o) => o.status !== "cancelled");
+  const totalSalesRevenue = activeOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+  const deliveredRevenue = (orders || [])
+    .filter((o) => o.status === "delivered")
+    .reduce((sum, o) => sum + o.totalAmount, 0);
+  const averageOrderValue =
+    activeOrders.length > 0 ? Math.round(totalSalesRevenue / activeOrders.length) : 0;
+
+  const productSalesMap = new Map<
+    string,
+    { productId: string; name: string; unitsSold: number; revenue: number; stock: number; price: number }
+  >();
+  activeOrders.forEach((order) => {
+    order.items.forEach((item) => {
+      const unitP = item.unitPrice ?? item.product.price;
+      const existing = productSalesMap.get(item.product.id);
+      if (existing) {
+        existing.unitsSold += item.quantity;
+        existing.revenue += unitP * item.quantity;
+      } else {
+        const liveProduct = products.find((p) => p.id === item.product.id);
+        productSalesMap.set(item.product.id, {
+          productId: item.product.id,
+          name: item.product.name,
+          unitsSold: item.quantity,
+          revenue: unitP * item.quantity,
+          stock: liveProduct?.stock ?? item.product.stock,
+          price: liveProduct?.price ?? unitP,
+        });
+      }
+    });
+  });
+  const topOrderedProducts = Array.from(productSalesMap.values()).sort(
+    (a, b) => b.unitsSold - a.unitsSold
+  );
+  const topRatedCatalogProducts = [...products]
+    .sort((a, b) => b.rating * b.reviewCount - a.rating * a.reviewCount)
+    .slice(0, 8);
+
+  const handleExportReportCSV = () => {
+    const header = "ID,Name,Category,Condition,Brand,Price_EGP,Stock,Available,Value_EGP\n";
+    const rows = products
+      .map(
+        (p) =>
+          `"${p.id}","${p.name.replace(/"/g, '""')}","${p.category}","${p.condition}","${p.brand}",${p.price},${p.stock},${p.isAvailable},${p.isAvailable ? p.price * p.stock : 0}`
+      )
+      .join("\n");
+    const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dubai_store_inventory_report_${Date.now()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير تقرير المخزون والمبيعات CSV بنجاح.");
+  };
 
   const handleEditClick = (product: Product) => {
     setEditingProduct(product);
@@ -328,6 +504,60 @@ export default function AdminPage() {
               }`}>
                 {totalProducts}
               </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("orders")}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-black transition-all ${
+                activeTab === "orders"
+                  ? "bg-[#00C2CB] text-white shadow-xs"
+                  : "text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <ShoppingBag className="w-4 h-4" />
+                <span>الطلبات</span>
+              </div>
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${
+                activeTab === "orders" ? "bg-white/20 text-white" : "bg-amber-100 text-amber-700"
+              }`}>
+                {(orders || []).filter(o => o.status === "pending").length > 0
+                  ? `${(orders || []).filter(o => o.status === "pending").length} جديد`
+                  : (orders || []).length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("customers")}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-black transition-all ${
+                activeTab === "customers"
+                  ? "bg-[#00C2CB] text-white shadow-xs"
+                  : "text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Users className="w-4 h-4" />
+                <span>العملاء</span>
+              </div>
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${
+                activeTab === "customers" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+              }`}>
+                {allCustomers.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("reports")}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-black transition-all ${
+                activeTab === "reports"
+                  ? "bg-[#00C2CB] text-white shadow-xs"
+                  : "text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <TrendingUp className="w-4 h-4" />
+                <span>المبيعات والتقارير</span>
+              </div>
             </button>
 
             <button
@@ -524,6 +754,448 @@ export default function AdminPage() {
             </div>
           )}
 
+          {/* TAB ORDERS */}
+          {activeTab === "orders" && (
+            <div className="space-y-6">
+              <div>
+                <h1 className="text-2xl font-black text-slate-900 tracking-tight">إدارة الطلبات</h1>
+                <p className="text-xs text-slate-500 mt-1 font-medium">
+                  متابعة جميع الطلبات الواردة، عرض الفاتورة والتفاصيل، وتحديث حالة التوصيل.
+                </p>
+              </div>
+
+              {/* Orders Stats */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {(["pending", "confirmed", "shipped", "delivered"] as const).map((s) => {
+                  const cfg = ORDER_STAT_CARD_CLASSES[s];
+                  const cnt = (orders || []).filter((o) => o.status === s).length;
+                  return (
+                    <div key={s} className={`p-4 rounded-2xl border ${cfg.box}`}>
+                      <div className={`text-2xl font-black ${cfg.count}`}>{cnt}</div>
+                      <div className={`text-xs font-bold mt-0.5 ${cfg.text}`}>{cfg.label}</div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Filter bar */}
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs flex flex-wrap items-center gap-3">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="ابحث بالاسم أو رقم الطلب أو التليفون..."
+                    value={orderSearch}
+                    onChange={(e) => setOrderSearch(e.target.value)}
+                    className="w-full pr-9 pl-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-hidden focus:border-[#00C2CB]"
+                  />
+                </div>
+                <select
+                  value={orderStatusFilter}
+                  onChange={(e) => setOrderStatusFilter(e.target.value as "all" | OrderStatus)}
+                  className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-hidden focus:border-[#00C2CB]"
+                >
+                  <option value="all">كل الحالات</option>
+                  <option value="pending">قيد الانتظار</option>
+                  <option value="confirmed">مؤكد</option>
+                  <option value="processing">قيد التجهيز</option>
+                  <option value="shipped">تم الشحن</option>
+                  <option value="delivered">تم التسليم</option>
+                  <option value="cancelled">ملغي</option>
+                </select>
+              </div>
+
+              {/* Orders Table */}
+              <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
+                      <tr>
+                        <th className="py-3 px-4">رقم الطلب</th>
+                        <th className="py-3 px-4">العميل</th>
+                        <th className="py-3 px-4">المحافظة</th>
+                        <th className="py-3 px-4">المنتجات</th>
+                        <th className="py-3 px-4">الإجمالي</th>
+                        <th className="py-3 px-4">الدفع</th>
+                        <th className="py-3 px-4">الحالة</th>
+                        <th className="py-3 px-4">التاريخ</th>
+                        <th className="py-3 px-4 text-center">إجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                      {filteredOrders.length === 0 ? (
+                        <tr>
+                          <td colSpan={9} className="text-center py-16 text-slate-400 font-bold">
+                            لا توجد طلبات مطابقة للبحث
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredOrders.map((order) => {
+                          const statusColors: Record<OrderStatus, string> = {
+                            pending: "bg-amber-100 text-amber-700",
+                            confirmed: "bg-blue-100 text-blue-700",
+                            processing: "bg-purple-100 text-purple-700",
+                            shipped: "bg-orange-100 text-orange-700",
+                            delivered: "bg-emerald-100 text-emerald-700",
+                            cancelled: "bg-rose-100 text-rose-700",
+                          };
+                          const paymentLabels: Record<string, string> = {
+                            cod: "كاش عند الاستلام",
+                            instapay: "InstaPay",
+                            vodafone_cash: "Vodafone Cash",
+                            whatsapp: "واتساب",
+                          };
+                          return (
+                            <tr key={order.id} className="hover:bg-slate-50/80 transition-colors">
+                              <td className="py-3 px-4 font-black text-slate-900">{order.orderNumber}</td>
+                              <td className="py-3 px-4">
+                                <div className="font-black">{order.customerName}</div>
+                                <div className="text-[10px] text-slate-400" dir="ltr">
+                                  {order.customerPhone}
+                                </div>
+                              </td>
+                              <td className="py-3 px-4">{order.governorate}</td>
+                              <td className="py-3 px-4">
+                                <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg font-black">
+                                  {order.items.length} منتج
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 font-black text-[#00C2CB]">
+                                {order.totalAmount.toLocaleString()} ج.م
+                              </td>
+                              <td className="py-3 px-4">
+                                {paymentLabels[order.paymentMethod] || order.paymentMethod}
+                              </td>
+                              <td className="py-3 px-4">
+                                <select
+                                  value={order.status}
+                                  onChange={(e) => {
+                                    updateOrderStatus(order.id, e.target.value as OrderStatus);
+                                    showToast("تم تحديث حالة الطلب بنجاح.");
+                                  }}
+                                  className={`px-2 py-1 rounded-lg text-[11px] font-black border-0 cursor-pointer ${statusColors[order.status]}`}
+                                >
+                                  <option value="pending">قيد الانتظار</option>
+                                  <option value="confirmed">مؤكد</option>
+                                  <option value="processing">قيد التجهيز</option>
+                                  <option value="shipped">تم الشحن</option>
+                                  <option value="delivered">تم التسليم</option>
+                                  <option value="cancelled">ملغي</option>
+                                </select>
+                              </td>
+                              <td className="py-3 px-4 text-slate-500">
+                                {new Date(order.createdAt).toLocaleDateString("ar-EG")}
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                <div className="flex items-center justify-center gap-1">
+                                  <button
+                                    onClick={() => setViewingOrder(order)}
+                                    className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#00C2CB] transition-colors"
+                                    title="عرض تفاصيل الطلب"
+                                  >
+                                    <Eye className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      if (confirm(`حذف الطلب ${order.orderNumber}؟`)) {
+                                        deleteOrder(order.id);
+                                        showToast("تم حذف الطلب بنجاح.");
+                                      }
+                                    }}
+                                    className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors"
+                                    title="حذف الطلب"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB CUSTOMERS */}
+          {activeTab === "customers" && (
+            <div className="space-y-6">
+              <div>
+                <h1 className="text-2xl font-black text-slate-900 tracking-tight">إدارة العملاء</h1>
+                <p className="text-xs text-slate-500 mt-1 font-medium">
+                  قاعدة بيانات عملاء المتجر المستخلصة من الطلبات المسجلة وإجمالي مشترياتهم.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                <div className="relative max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="ابحث باسم العميل، رقم الموبايل، أو المحافظة..."
+                    value={customerSearch}
+                    onChange={(e) => setCustomerSearch(e.target.value)}
+                    className="w-full pr-9 pl-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-hidden focus:border-[#00C2CB]"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
+                      <tr>
+                        <th className="py-3 px-4">العميل</th>
+                        <th className="py-3 px-4">رقم الموبايل</th>
+                        <th className="py-3 px-4">المحافظة والعنوان</th>
+                        <th className="py-3 px-4">عدد الطلبات</th>
+                        <th className="py-3 px-4">إجمالي المشتريات</th>
+                        <th className="py-3 px-4">آخر طلب</th>
+                        <th className="py-3 px-4 text-center">تواصل</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                      {filteredCustomers.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="text-center py-12 text-slate-400 font-bold">
+                            لا يوجد عملاء مسجلون بعد
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredCustomers.map((c) => {
+                          const waPhone = c.phone.startsWith("0") ? `2${c.phone}` : c.phone;
+                          return (
+                            <tr key={c.phone} className="hover:bg-slate-50/80 transition-colors">
+                              <td className="py-3 px-4 font-black text-slate-900">{c.name}</td>
+                              <td className="py-3 px-4 font-mono text-slate-700" dir="ltr">
+                                {c.phone}
+                              </td>
+                              <td className="py-3 px-4">
+                                <span className="font-bold text-slate-800">{c.governorate}</span>
+                                <div className="text-[10px] text-slate-400 truncate max-w-[220px]">
+                                  {c.address}
+                                </div>
+                              </td>
+                              <td className="py-3 px-4">
+                                <span className="px-2 py-0.5 rounded-lg bg-slate-100 font-black">
+                                  {c.ordersCount} طلبات
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 font-black text-emerald-700">
+                                {c.totalSpent.toLocaleString()} ج.م
+                              </td>
+                              <td className="py-3 px-4 text-slate-500">
+                                {new Date(c.lastOrderDate).toLocaleDateString("ar-EG")}
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                <a
+                                  href={`https://wa.me/${waPhone}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold"
+                                >
+                                  <MessageCircle className="w-3.5 h-3.5" />
+                                  <span>واتساب</span>
+                                </a>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB REPORTS & BEST SELLERS */}
+          {activeTab === "reports" && (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+                    تقارير المبيعات والأكثر مبيعاً والمخزون
+                  </h1>
+                  <p className="text-xs text-slate-500 mt-1 font-medium">
+                    تحليل لحظي لأداء المبيعات، المنتجات الأكثر طلباً، وتقييم المخزون حسب القسم والحالة.
+                  </p>
+                </div>
+
+                <button
+                  onClick={handleExportReportCSV}
+                  className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-[#00C2CB] text-white font-black text-xs flex items-center gap-2 transition-colors self-start"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>تصدير تقرير المخزون (CSV)</span>
+                </button>
+              </div>
+
+              {/* Sales KPIs */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                  <div className="text-xs font-bold text-slate-400">إجمالي المبيعات (النشطة)</div>
+                  <div className="text-xl sm:text-2xl font-black text-[#00C2CB] mt-1">
+                    {totalSalesRevenue.toLocaleString()} <span className="text-xs">ج.م</span>
+                  </div>
+                  <span className="text-[11px] text-slate-500">{activeOrders.length} طلب غير ملغي</span>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                  <div className="text-xs font-bold text-slate-400">إيرادات تم تحصيلها/تسليمها</div>
+                  <div className="text-xl sm:text-2xl font-black text-emerald-600 mt-1">
+                    {deliveredRevenue.toLocaleString()} <span className="text-xs">ج.م</span>
+                  </div>
+                  <span className="text-[11px] text-slate-500">طلبات بحالة تم التسليم</span>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                  <div className="text-xs font-bold text-slate-400">متوسط قيمة الطلب</div>
+                  <div className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+                    {averageOrderValue.toLocaleString()} <span className="text-xs">ج.م</span>
+                  </div>
+                  <span className="text-[11px] text-slate-500">متوسط الفاتورة الواحدة</span>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                  <div className="text-xs font-bold text-slate-400">جديد vs كسر زيرو</div>
+                  <div className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+                    {products.filter((p) => p.condition !== "used").length} /{" "}
+                    <span className="text-amber-600">
+                      {products.filter((p) => p.condition === "used").length}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500">موديل جديد مقابل مستعمل</span>
+                </div>
+              </div>
+
+              {/* Best Sellers */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
+                  <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                    <span className="text-xs font-black text-slate-900">
+                      الأكثر مبيعاً بناءً على الطلبات المسجلة
+                    </span>
+                    <TrendingUp className="w-4 h-4 text-[#00C2CB]" />
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {topOrderedProducts.length === 0 ? (
+                      <div className="p-8 text-center text-xs text-slate-400 font-bold">
+                        لا توجد بيانات مبيعات مسجلة بعد
+                      </div>
+                    ) : (
+                      topOrderedProducts.map((item, idx) => (
+                        <div key={item.productId} className="p-3.5 flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center font-black text-[11px] shrink-0">
+                              {idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="font-black text-slate-900 truncate">{item.name}</div>
+                              <div className="text-[11px] text-slate-500">
+                                متبقي بالمخزن: {item.stock} قطعة
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-left shrink-0 mr-3">
+                            <div className="font-black text-[#00C2CB]">{item.unitsSold} وحدة مباعة</div>
+                            <div className="text-[11px] font-bold text-emerald-700">
+                              {item.revenue.toLocaleString()} ج.م
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Top Rated / Popular Catalog Products */}
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
+                  <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                    <span className="text-xs font-black text-slate-900">
+                      المنتجات الأعلى تقييماً وشعبية في الكتالوج
+                    </span>
+                    <Sparkles className="w-4 h-4 text-amber-500" />
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {topRatedCatalogProducts.map((p, idx) => (
+                      <div key={p.id} className="p-3.5 flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-black text-[11px] shrink-0">
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="font-black text-slate-900 truncate">{p.name}</div>
+                            <div className="text-[11px] text-slate-500">
+                              تقييم {p.rating} ★ ({p.reviewCount} تقييم)
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-left shrink-0 mr-3">
+                          <div className="font-black text-slate-900">{p.price.toLocaleString()} ج.م</div>
+                          <div className="text-[11px] text-slate-500">المخزون: {p.stock}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Inventory Breakdown by Category */}
+              <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
+                <div className="p-4 border-b border-slate-200 bg-slate-50">
+                  <h3 className="text-xs font-black text-slate-900">تقرير المخزون حسب القسم</h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
+                      <tr>
+                        <th className="py-3 px-4">القسم</th>
+                        <th className="py-3 px-4">عدد الموديلات</th>
+                        <th className="py-3 px-4">إجمالي القطع</th>
+                        <th className="py-3 px-4">قيمة المخزون</th>
+                        <th className="py-3 px-4">موديلات نافدة</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {(categories.length > 0 ? categories : INITIAL_CATEGORIES).map((cat) => {
+                        const catProducts = products.filter((p) => p.category === cat.id);
+                        const pieces = catProducts.reduce((s, p) => s + (p.isAvailable ? p.stock : 0), 0);
+                        const val = catProducts.reduce(
+                          (s, p) => s + (p.isAvailable ? p.price * p.stock : 0),
+                          0
+                        );
+                        const outCnt = catProducts.filter((p) => !p.isAvailable || p.stock <= 0).length;
+                        return (
+                          <tr key={cat.id} className="hover:bg-slate-50">
+                            <td className="py-3 px-4 font-black text-slate-900">{cat.name}</td>
+                            <td className="py-3 px-4">{catProducts.length}</td>
+                            <td className="py-3 px-4 font-bold">{pieces} قطعة</td>
+                            <td className="py-3 px-4 font-black text-[#00C2CB]">
+                              {val.toLocaleString()} ج.م
+                            </td>
+                            <td className="py-3 px-4">
+                              <span
+                                className={`px-2 py-0.5 rounded font-bold ${
+                                  outCnt > 0 ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
+                                }`}
+                              >
+                                {outCnt}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* TAB 2: PRODUCTS TABLE */}
           {activeTab === "products" && (
             <div className="space-y-6">
@@ -578,6 +1250,16 @@ export default function AdminPage() {
                     <option value="in-stock">المتوفر فقط</option>
                     <option value="out-of-stock">غير المتوفر / نفد</option>
                   </select>
+
+                  <select
+                    value={filterCondition}
+                    onChange={(e) => setFilterCondition(e.target.value as "all" | "new" | "used")}
+                    className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-hidden focus:border-[#00C2CB]"
+                  >
+                    <option value="all">جديد + مستعمل</option>
+                    <option value="new">جديد فقط</option>
+                    <option value="used">مستعمل فقط</option>
+                  </select>
                 </div>
               </div>
 
@@ -608,7 +1290,19 @@ export default function AdminPage() {
                               />
                               <div>
                                 <div className="font-black text-slate-900">{p.name}</div>
-                                <div className="text-[10px] text-slate-400">{p.brand}</div>
+                                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
+                                  <span>{p.brand}</span>
+                                  <span>•</span>
+                                  <span
+                                    className={`px-1.5 py-0.2 rounded font-bold ${
+                                      p.condition === "used"
+                                        ? "bg-amber-100 text-amber-800"
+                                        : "bg-emerald-100 text-emerald-800"
+                                    }`}
+                                  >
+                                    {p.condition === "used" ? "كسر زيرو" : "جديد"}
+                                  </span>
+                                </div>
                               </div>
                             </div>
                           </td>
@@ -616,7 +1310,19 @@ export default function AdminPage() {
                             {categories.find((c) => c.id === p.category)?.name || p.category}
                           </td>
                           <td className="py-3 px-4 font-black text-slate-900 whitespace-nowrap">
-                            {p.price.toLocaleString()} ج.م
+                            <input
+                              type="number"
+                              defaultValue={p.price}
+                              onBlur={(e) => {
+                                const val = Number(e.target.value);
+                                if (!Number.isNaN(val) && val > 0 && val !== p.price) {
+                                  updateProductPrice(p.id, val);
+                                  showToast(`تم تحديث سعر ${p.name}`);
+                                }
+                              }}
+                              className="w-24 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 font-black text-slate-900 text-xs"
+                              title="تعديل السعر سريعاً (اضغط خارج الخانة للحفظ)"
+                            />
                           </td>
                           <td className="py-3 px-4">
                             {p.discountPercentage && p.discountPercentage > 0 ? (
@@ -628,9 +1334,17 @@ export default function AdminPage() {
                             )}
                           </td>
                           <td className="py-3 px-4">
-                            <span className={`font-bold ${p.stock <= 5 ? "text-amber-600" : "text-slate-900"}`}>
-                              {p.stock} قطعة
-                            </span>
+                            <input
+                              type="number"
+                              min={0}
+                              value={p.stock}
+                              onChange={(e) =>
+                                updateProductStock(p.id, Number(e.target.value) || 0)
+                              }
+                              className={`w-16 px-2 py-1 rounded-lg border border-slate-200 font-bold text-xs ${
+                                p.stock <= 5 ? "text-amber-700 bg-amber-50" : "text-slate-900 bg-slate-50"
+                              }`}
+                            />
                           </td>
                           <td className="py-3 px-4">
                             <button
@@ -649,7 +1363,7 @@ export default function AdminPage() {
                               <button
                                 onClick={() => handleEditClick(p)}
                                 className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#00C2CB] transition-colors"
-                                title="تعديل"
+                                title="تعديل كامل والـ Variants"
                               >
                                 <Edit className="w-4 h-4" />
                               </button>
@@ -735,29 +1449,29 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* TAB 4: INVENTORY & LOW STOCK */}
+          {/* TAB 4: INVENTORY & VARIANTS */}
           {activeTab === "inventory" && (
             <div className="space-y-6">
               <div>
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight">إدارة المخزون والتنبيهات</h1>
+                <h1 className="text-2xl font-black text-slate-900 tracking-tight">إدارة المخزون والـ Variants</h1>
                 <p className="text-xs text-slate-500 mt-1 font-medium">
-                  مراقبة كميات القطع المتوفرة في المخزن والتنبيه الفوري عند اقتراب نفاد أي منتج.
+                  تحكم مباشر في كميات المخزون لكل منتج ولكل Variant (لون + مساحة + حالة)، مع تنبيهات النقص.
                 </p>
               </div>
 
-              {/* Low stock table */}
+              {/* Low stock alert table */}
               <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
                 <div className="p-4 border-b border-slate-200 bg-amber-50/50 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600" />
                     <span className="text-xs font-black text-amber-900">
-                      منتجات أوشكت على النفاد ({lowStockProducts.length})
+                      منتجات أوشكت على النفاد أو نافدة ({lowStockProducts.length + outOfStockProducts.length})
                     </span>
                   </div>
                   <span className="text-[11px] text-amber-700 font-bold">متبقي 5 قطع أو أقل</span>
                 </div>
 
-                {lowStockProducts.length === 0 ? (
+                {lowStockProducts.length === 0 && outOfStockProducts.length === 0 ? (
                   <div className="p-8 text-center text-xs font-bold text-slate-400">
                     لا يوجد أي منتجات أوشكت على النفاد حالياً.
                   </div>
@@ -767,25 +1481,37 @@ export default function AdminPage() {
                       <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
                         <tr>
                           <th className="py-3 px-4">المنتج</th>
-                          <th className="py-3 px-4">الماركة</th>
+                          <th className="py-3 px-4">الحالة</th>
                           <th className="py-3 px-4">الكمية المتبقية</th>
                           <th className="py-3 px-4">السعر</th>
                           <th className="py-3 px-4 text-center">إجراء سريع</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-medium">
-                        {lowStockProducts.map((p) => (
+                        {[...outOfStockProducts, ...lowStockProducts].slice(0, 15).map((p) => (
                           <tr key={p.id}>
                             <td className="py-3 px-4 font-bold text-slate-900">{p.name}</td>
-                            <td className="py-3 px-4 text-slate-500">{p.brand}</td>
-                            <td className="py-3 px-4 font-black text-amber-600">{p.stock} قطع فقط</td>
+                            <td className="py-3 px-4">
+                              <span className={p.condition === "used" ? "text-amber-700 font-bold" : "text-emerald-700 font-bold"}>
+                                {p.condition === "used" ? "كسر زيرو" : "جديد"}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 font-black text-amber-600">
+                              <input
+                                type="number"
+                                min={0}
+                                value={p.stock}
+                                onChange={(e) => updateProductStock(p.id, Number(e.target.value) || 0)}
+                                className="w-20 px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 font-black"
+                              />
+                            </td>
                             <td className="py-3 px-4 font-black text-slate-900">{p.price.toLocaleString()} ج.م</td>
                             <td className="py-3 px-4 text-center">
                               <button
                                 onClick={() => handleEditClick(p)}
                                 className="px-3 py-1 rounded-lg bg-slate-900 hover:bg-[#00C2CB] text-white text-[11px] font-bold transition-colors"
                               >
-                                تزويد الكمية
+                                تعديل الـ Variants
                               </button>
                             </td>
                           </tr>
@@ -794,6 +1520,118 @@ export default function AdminPage() {
                     </table>
                   </div>
                 )}
+              </div>
+
+              {/* Full Variant Stock Manager */}
+              <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
+                <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs font-black text-slate-900">
+                    إدارة مخزون كل منتج و الـ Variants ({products.length})
+                  </span>
+                  <div className="relative w-full sm:w-72">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="ابحث لتعديل مخزون منتج..."
+                      value={inventorySearch}
+                      onChange={(e) => setInventorySearch(e.target.value)}
+                      className="w-full pr-8 pl-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold"
+                    />
+                  </div>
+                </div>
+                <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+                  {products
+                    .filter(
+                      (p) =>
+                        !inventorySearch.trim() ||
+                        p.name.toLowerCase().includes(inventorySearch.toLowerCase()) ||
+                        (p.nameEnglish || "").toLowerCase().includes(inventorySearch.toLowerCase())
+                    )
+                    .map((p) => {
+                      const isExpanded = expandedInventoryId === p.id;
+                      return (
+                        <div key={p.id} className="p-3.5 hover:bg-slate-50/70">
+                          <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-black ${
+                                  p.condition === "used"
+                                    ? "bg-amber-100 text-amber-800"
+                                    : "bg-emerald-100 text-emerald-800"
+                                }`}
+                              >
+                                {p.condition === "used" ? "مستعمل" : "جديد"}
+                              </span>
+                              <span className="font-black text-slate-900 truncate max-w-xs sm:max-w-md">
+                                {p.name}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <span className="text-slate-500 font-bold">إجمالي الكمية:</span>
+                              <input
+                                type="number"
+                                min={0}
+                                value={p.stock}
+                                onChange={(e) =>
+                                  updateProductStock(p.id, Number(e.target.value) || 0)
+                                }
+                                className="w-16 px-2 py-1 rounded-lg border border-slate-200 bg-white font-black text-center"
+                              />
+                              {p.variants && p.variants.length > 0 && (
+                                <button
+                                  onClick={() =>
+                                    setExpandedInventoryId(isExpanded ? null : p.id)
+                                  }
+                                  className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold flex items-center gap-1"
+                                >
+                                  <span>{p.variants.length} Variants</span>
+                                  <ChevronDown
+                                    className={`w-3.5 h-3.5 transition-transform ${
+                                      isExpanded ? "rotate-180" : ""
+                                    }`}
+                                  />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {isExpanded && p.variants && (
+                            <div className="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                              {p.variants.map((v) => (
+                                <div
+                                  key={v.sku}
+                                  className="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-[11px]"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="font-black text-slate-800 truncate">
+                                      {v.color?.name} • {v.storage}
+                                    </div>
+                                    <div className="font-mono text-[10px] text-slate-400">
+                                      {v.sku}
+                                    </div>
+                                  </div>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    value={v.stock}
+                                    onChange={(e) =>
+                                      updateVariantStock(
+                                        p.id,
+                                        v.sku,
+                                        Number(e.target.value) || 0
+                                      )
+                                    }
+                                    className="w-14 px-1.5 py-1 rounded border border-slate-300 font-black text-center"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
               </div>
             </div>
           )}
@@ -967,6 +1805,88 @@ export default function AdminPage() {
         onAddCategory={addCategory}
         onDeleteCategory={deleteCategory}
       />
+
+      {/* Order Details Modal */}
+      {viewingOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="p-5 bg-slate-900 text-white flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-black">تفاصيل الطلب #{viewingOrder.orderNumber}</h3>
+                <p className="text-xs text-slate-400">
+                  {new Date(viewingOrder.createdAt).toLocaleString("ar-EG")}
+                </p>
+              </div>
+              <button
+                onClick={() => setViewingOrder(null)}
+                className="p-2 rounded-full bg-white/10 hover:bg-white/20"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto space-y-4 text-xs">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span className="text-slate-400 block">العميل:</span>
+                  <span className="font-black text-slate-900">{viewingOrder.customerName}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">الموبايل:</span>
+                  <span className="font-mono font-black text-slate-900" dir="ltr">
+                    {viewingOrder.customerPhone}
+                  </span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="text-slate-400 block">عنوان التوصيل:</span>
+                  <span className="font-bold text-slate-800">
+                    {viewingOrder.governorate}
+                    {viewingOrder.city ? ` - ${viewingOrder.city}` : ""} — {viewingOrder.address}
+                  </span>
+                </div>
+                {viewingOrder.notes && (
+                  <div className="sm:col-span-2">
+                    <span className="text-slate-400 block">ملاحظات العميل:</span>
+                    <span className="font-bold text-amber-700">{viewingOrder.notes}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-black text-slate-800">المنتجات المطلوبة:</h4>
+                {viewingOrder.items.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3"
+                  >
+                    <div>
+                      <div className="font-black text-slate-900">{item.product.name}</div>
+                      <div className="text-[11px] text-slate-500 font-bold mt-0.5">
+                        {item.selectedCondition === "used" ? "كسر زيرو" : "جديد"}
+                        {item.selectedColor ? ` • ${item.selectedColor.name}` : ""}
+                        {item.selectedStorage ? ` • ${item.selectedStorage}` : ""}
+                        {item.selectedSku ? ` • SKU: ${item.selectedSku}` : ""}
+                      </div>
+                    </div>
+                    <div className="text-left shrink-0">
+                      <div className="font-black text-[#00C2CB]">
+                        {((item.unitPrice ?? item.product.price) * item.quantity).toLocaleString()} ج.م
+                      </div>
+                      <div className="text-[10px] text-slate-400">الكمية: {item.quantity}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+                <span className="font-bold">إجمالي الفاتورة:</span>
+                <span className="text-lg font-black text-[#00C2CB]">
+                  {viewingOrder.totalAmount.toLocaleString()} ج.م
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Bulk Operations Modal */}
       <BulkOperationsModal

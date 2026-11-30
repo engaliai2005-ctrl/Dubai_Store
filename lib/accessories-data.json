@@ -1,0 +1,783 @@
+[
+  {
+    "id": "apple-20w-adapter",
+    "name": "شاحن آبل الأصلي 20 واط USB-C (20W USB-C Power Adapter)",
+    "nameEnglish": "Apple 20W USB-C Power Adapter",
+    "brand": "Apple",
+    "category": "chargers",
+    "condition": "new",
+    "price": 950,
+    "originalPrice": 1150,
+    "discountPercentage": 17,
+    "description": "رأس شاحن آبل الأصلي بقدرة 20 واط بمنفذ USB-C. شحن سريع ومثالي لجميع أجهزة iPhone و iPad، يدعم شحن 50% من بطارية الآيفون في 30 دقيقة فقط مع الحفاظ على عمر وصحة البطارية.",
+    "shortDescription": "شاحن آبل أصلي 20W، شحن سريع معتمد من الوكيل الرسمي، يدعم Power Delivery.",
+    "specs": {
+      "القدرة": "20 واط (20W Fast Charging)",
+      "المنفذ": "USB-C بمواصفة Power Delivery (PD 3.0)",
+      "كود الموديل الرسمي": "A2305 (القابس البريطاني/المصري ثلاثي الرؤوس)",
+      "الأمان": "نظام حماية ذكي ضد ارتفاع التيار وارتفاع درجة الحرارة والشحن الزائد",
+      "التوافق": "متوافق مع جميع موديلات iPhone 8 حتى iPhone 16 Pro Max وجميع أجهزة iPad",
+      "الضمان": "ضمان محلي معتمد لمدة عام كامل"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض كلاسيكي",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 45,
+    "isAvailable": true,
+    "isFeatured": true,
+    "rating": 5.0,
+    "reviewCount": 210,
+    "compatibility": [
+      "جميع أجهزة آيفون من iPhone 8 حتى iPhone 16 Pro Max",
+      "iPad",
+      "Apple Watch"
+    ],
+    "tags": [
+      "Apple",
+      "شاحن",
+      "20W",
+      "أصلي",
+      "USB-C",
+      "شحن سريع"
+    ],
+    "priceSource": "موزعو آبل المعتمدون في مصر (Tradeline / B.TECH)",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "officialWarranty": "ضمان سنة معتمد من الوكيل الرسمي",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-30w-adapter",
+    "name": "شاحن آبل الأصلي 30 واط USB-C (30W USB-C Power Adapter)",
+    "nameEnglish": "Apple 30W USB-C Power Adapter",
+    "brand": "Apple",
+    "category": "chargers",
+    "condition": "new",
+    "price": 1650,
+    "originalPrice": 1850,
+    "discountPercentage": 11,
+    "description": "محول طاقة USB-C أصلي من آبل بقدرة 30 واط، يتيح شحناً فائق السرعة لهواتف iPhone 16 Pro Max و iPad Pro و MacBook Air في المنزل والمكتب وأثناء التنقل.",
+    "shortDescription": "شاحن آبل أصلي 30W، شحن سريع للغاية لموديلات البرو ماكس والآيباد والماك بوك.",
+    "specs": {
+      "القدرة": "30 واط (30W)",
+      "المنفذ": "USB-C",
+      "كود الموديل": "A2164",
+      "الشحن السريع": "يدعم أقصى سرعة شحن ممكنة لهواتف iPhone 16 Pro و Pro Max (حتى 27-30 واط)"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 25,
+    "isAvailable": true,
+    "isFeatured": true,
+    "rating": 4.9,
+    "reviewCount": 85,
+    "compatibility": [
+      "iPhone 16 Pro Max",
+      "iPhone 15 Pro Max",
+      "iPhone 14 Pro Max",
+      "iPad Air",
+      "iPad Pro",
+      "MacBook Air"
+    ],
+    "tags": [
+      "Apple",
+      "شاحن",
+      "30W",
+      "أصلي"
+    ],
+    "priceSource": "الموزع المعتمد Tradeline Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "officialWarranty": "ضمان سنة معتمد",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-35w-dual-adapter",
+    "name": "شاحن آبل الأصلي المزدوج 35 واط (35W Dual USB-C Compact Adapter)",
+    "nameEnglish": "Apple 35W Dual USB-C Port Compact Power Adapter",
+    "brand": "Apple",
+    "category": "chargers",
+    "condition": "new",
+    "price": 2450,
+    "originalPrice": 2750,
+    "discountPercentage": 11,
+    "description": "شاحن آبل المزدوج الفاخر بقدرة 35 واط مع منفذي USB-C يمكنك من شحن جهازين في نفس الوقت (مثلاً iPhone و Apple Watch أو AirPods) بحجم صغير وقوابس قابلة للطي.",
+    "shortDescription": "شاحن آبل أصلي بمنفذين USB-C لشحن جهازين معاً بقدرة 35W.",
+    "specs": {
+      "القدرة": "35 واط موزعة بذكاء (35W Dynamic Power Sharing)",
+      "المنافذ": "منفذين Dual USB-C",
+      "الموديل": "A2579"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 18,
+    "isAvailable": true,
+    "isFeatured": false,
+    "rating": 4.9,
+    "reviewCount": 42,
+    "tags": [
+      "Apple",
+      "شاحن مزدوج",
+      "Dual USB-C"
+    ],
+    "priceSource": "الموزع المعتمد B.TECH / Tradeline",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-70w-adapter",
+    "name": "شاحن آبل الأصلي 70 واط USB-C (70W USB-C Power Adapter)",
+    "nameEnglish": "Apple 70W USB-C Power Adapter",
+    "brand": "Apple",
+    "category": "chargers",
+    "condition": "new",
+    "price": 3200,
+    "originalPrice": 3600,
+    "discountPercentage": 11,
+    "description": "محول طاقة قوي بقدرة 70 واط يشحن الأجهزة المتعطشة للطاقة بأقصى سرعة ممكنة ويدعم الشحن فائق السرعة لـ MacBook Pro وجميع هواتف آيفون الحديثة.",
+    "shortDescription": "شاحن آبل بقدرة 70 واط لأعلى سرعة شحن.",
+    "specs": {
+      "القدرة": "70W",
+      "المنفذ": "USB-C",
+      "الموديل": "A2743"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 12,
+    "isAvailable": true,
+    "rating": 4.8,
+    "reviewCount": 24,
+    "priceSource": "Tradeline Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-usbc-woven-cable-1m",
+    "name": "كابل آبل الأصلي المجدول USB-C إلى USB-C (1 متر - 60W)",
+    "nameEnglish": "Apple 60W USB-C Woven Charge Cable (1m)",
+    "brand": "Apple",
+    "category": "cables",
+    "condition": "new",
+    "price": 850,
+    "originalPrice": 990,
+    "discountPercentage": 14,
+    "description": "كابل آبل المجدول الأصلي المقاوم للقطع والاهتراء بطول 1 متر. متوافق تماماً مع جميع هواتف iPhone 16 و iPhone 15 و iPad و Mac، ينقل الطاقة والبيانات بكفاءة فائقة.",
+    "shortDescription": "كابل أصلي قماش مجدول من آبل Type-C إلى Type-C طول 1 متر.",
+    "specs": {
+      "الطول": "1 متر (1m)",
+      "الخامة": "نسيج مجدول فائق المتانة ضد القطع والتشابك",
+      "القدرة المدعومة": "حتى 60 واط (60W Charge)",
+      "المنافذ": "USB-C لكلا الطرفين",
+      "التوافق": "سلسلة iPhone 16 كاملة، سلسلة iPhone 15 كاملة، iPad، MacBook"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض مجدول",
+        "nameEnglish": "White Woven",
+        "hex": "#F4F5F7"
+      }
+    ],
+    "stock": 60,
+    "isAvailable": true,
+    "isFeatured": true,
+    "rating": 4.9,
+    "reviewCount": 178,
+    "priceSource": "Tradeline / Raya Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-usbc-woven-cable-2m",
+    "name": "كابل آبل الأصلي المجدول USB-C إلى USB-C (2 متر - 240W)",
+    "nameEnglish": "Apple 240W USB-C Woven Charge Cable (2m)",
+    "brand": "Apple",
+    "category": "cables",
+    "condition": "new",
+    "price": 1250,
+    "originalPrice": 1450,
+    "discountPercentage": 14,
+    "description": "كابل آبل المجدول الطويل 2 متر بقدرة هائلة تصل حتى 240 واط، يدعم أحدث معايير الشحن السريع PD 3.1 لجميع هواتف الآيفون وأجهزة الماك بوك.",
+    "shortDescription": "كابل آبل مجدول 2 متر بقدرة 240W، متانة فائقة.",
+    "specs": {
+      "الطول": "2 متر",
+      "القدرة": "240 واط (240W)",
+      "الخامة": "مجدول"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض مجدول",
+        "nameEnglish": "White",
+        "hex": "#F4F5F7"
+      }
+    ],
+    "stock": 35,
+    "isAvailable": true,
+    "rating": 5.0,
+    "reviewCount": 92,
+    "priceSource": "Tradeline Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-usbc-lightning-cable-1m",
+    "name": "كابل آبل الأصلي USB-C إلى لايتنينج (1 متر)",
+    "nameEnglish": "Apple USB-C to Lightning Cable (1m)",
+    "brand": "Apple",
+    "category": "cables",
+    "condition": "new",
+    "price": 850,
+    "originalPrice": 990,
+    "discountPercentage": 14,
+    "description": "كابل آبل الأصلي المعتمد للشحن السريع لهواتف iPhone 14 وما قبله حتى iPhone 8، يدعم الشحن السريع مع شواحن 20 واط ونقل البيانات والمزامنة مع أجهزة الكمبيوتر.",
+    "shortDescription": "كابل آبل أصلي Type-C إلى لايتنينج 1 متر للشحن السريع.",
+    "specs": {
+      "الطول": "1 متر",
+      "المنافذ": "USB-C إلى Lightning",
+      "الشحن السريع": "يدعم شحن 50% في 30 دقيقة لموديلات آيفون 14 و 13 و 12 و 11 و X",
+      "الشهادة": "Apple MFi Original Certified"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 70,
+    "isAvailable": true,
+    "isFeatured": true,
+    "rating": 4.9,
+    "reviewCount": 310,
+    "priceSource": "B.TECH / Tradeline",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-usbc-lightning-cable-2m",
+    "name": "كابل آبل الأصلي USB-C إلى لايتنينج (2 متر)",
+    "nameEnglish": "Apple USB-C to Lightning Cable (2m)",
+    "brand": "Apple",
+    "category": "cables",
+    "condition": "new",
+    "price": 1150,
+    "originalPrice": 1350,
+    "discountPercentage": 15,
+    "description": "نسخة الكابل الأصلي الطويلة 2 متر لسهولة الحركة والجلوس أثناء الشحن السريع بدون تقييد.",
+    "shortDescription": "كابل آبل أصلي Type-C إلى لايتنينج بطول 2 متر.",
+    "specs": {
+      "الطول": "2 متر",
+      "المنافذ": "USB-C إلى Lightning"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 30,
+    "isAvailable": true,
+    "rating": 4.8,
+    "reviewCount": 65,
+    "priceSource": "Tradeline Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-lightning-to-usb-cable-1m",
+    "name": "كابل آبل الأصلي Lightning إلى USB-A العادي (1 متر)",
+    "nameEnglish": "Apple Lightning to USB Cable (1m)",
+    "brand": "Apple",
+    "category": "cables",
+    "condition": "new",
+    "price": 650,
+    "originalPrice": 750,
+    "discountPercentage": 13,
+    "description": "كابل آبل التقليدي بمنفذ USB العادي لتوصيل أجهزة الآيفون القديمة بشواحن السيارات والمنافذ المكتبية والكمبيوتر.",
+    "shortDescription": "كابل آبل كلاسيكي USB-A إلى Lightning بطول 1 متر.",
+    "specs": {
+      "الطول": "1 متر",
+      "المنافذ": "USB-A إلى Lightning"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 25,
+    "isAvailable": true,
+    "rating": 4.7,
+    "reviewCount": 115,
+    "priceSource": "سوق الموزعين المعتمدين في مصر",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-magsafe-charger",
+    "name": "شاحن آبل ماج سيف اللاسلكي الأصلي (MagSafe Charger)",
+    "nameEnglish": "Apple MagSafe Charger (1m)",
+    "brand": "Apple",
+    "category": "chargers",
+    "condition": "new",
+    "price": 1950,
+    "originalPrice": 2250,
+    "discountPercentage": 13,
+    "description": "شاحن آبل ماج سيف اللاسلكي المغناطيسي الأصلي. يلتصق بدقة فائقة بظهر هواتف iPhone 16 و 15 و 14 و 13 و 12 عبر المغناطيس الداخلي ليوفر شحناً لاسلكياً سريعاً بقوة تصل حتى 25 واط مع حماية كاملة للبطارية.",
+    "shortDescription": "شاحن مغناطيسي أصلي ماج سيف من آبل، شحن لاسلكي حتى 25W.",
+    "specs": {
+      "القدرة": "حتى 25 واط مع هواتف iPhone 16 و حتى 15 واط لموديلات iPhone 12 إلى 15",
+      "التوصيل": "مغناطيس نيووديميوم مدمج يضمن المحاذاة المثالية للشحن",
+      "السلك": "سلك قماشي مجدول فائق المتانة متصل بمنفذ Type-C",
+      "التوافق": "سلسلة iPhone 12 و 13 و 14 و 15 و 16، وعلب سماعات AirPods اللاسلكية"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "فضي وأبيض",
+        "nameEnglish": "Silver/White",
+        "hex": "#E3E4E5"
+      }
+    ],
+    "stock": 35,
+    "isAvailable": true,
+    "isFeatured": true,
+    "rating": 4.9,
+    "reviewCount": 145,
+    "priceSource": "Tradeline / B.TECH Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-magsafe-battery-pack",
+    "name": "باور بانك آبل ماج سيف الأصلي (Apple MagSafe Battery Pack)",
+    "nameEnglish": "Apple MagSafe Battery Pack",
+    "brand": "Apple",
+    "category": "accessories",
+    "condition": "new",
+    "price": 3850,
+    "originalPrice": 4300,
+    "discountPercentage": 10,
+    "description": "بطارية ماج سيف اللاسلكية الأصلية من آبل. تلتصق مغناطيسياً بظهر الآيفون مباشرة دون كابلات لتوفر شحناً آمناً وذكياً متكاملاً مع مؤشر بطارية iOS على الشاشة وقفل الشاشة.",
+    "shortDescription": "باور بانك مغناطيسي أصلي ماج سيف من آبل مدمج وخفيف الوزن.",
+    "specs": {
+      "التوصيل": "ماج سيف مغناطيسي مدمج",
+      "التكامل": "يظهر نسبة الشحن في ويدجت البطارية بنظام iOS",
+      "الشحن العكسي": "يمكن شحن الباور بانك والآيفون معاً عند توصيل كابل الشاحن"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض مات",
+        "nameEnglish": "White",
+        "hex": "#F4F5F7"
+      }
+    ],
+    "stock": 14,
+    "isAvailable": true,
+    "rating": 4.8,
+    "reviewCount": 58,
+    "priceSource": "موزعو آبل في مصر",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-magsafe-wallet",
+    "name": "محفظة آبل ماج سيف الأصلية بخاصية Find My (MagSafe Wallet)",
+    "nameEnglish": "Apple FineWoven MagSafe Wallet with Find My",
+    "brand": "Apple",
+    "category": "accessories",
+    "condition": "new",
+    "price": 2850,
+    "originalPrice": 3200,
+    "discountPercentage": 11,
+    "description": "محفظة كروت أصلية من آبل بخامة فاين ووفن المتطورة ومغناطيس قوي جداً. تتسع لـ 3 كروت ائتمانية وتدعم ميزة العثور على المحفظة Find My لتنبيهك بآخر موقع انفصلت فيه عن الهاتف.",
+    "shortDescription": "محفظة كروت مغناطيسية ماج سيف مع دعم Find My للتتبع.",
+    "specs": {
+      "الخامة": "FineWoven متينة ناعمة وصديقة للبيئة",
+      "الميزة": "تدعم تطبيق تحديد الموقع Find My عند الانفصال",
+      "السعة": "تتسع لثلاث بطاقات بنكية مع حماية من مسح الشرائط الممغنطة"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أسود كلاسيكي",
+        "nameEnglish": "Black",
+        "hex": "#1F2022"
+      },
+      {
+        "name": "أزرق محيطي",
+        "nameEnglish": "Pacific Blue",
+        "hex": "#274257"
+      },
+      {
+        "name": "رمادي داكن",
+        "nameEnglish": "Taupe",
+        "hex": "#8C827A"
+      }
+    ],
+    "stock": 20,
+    "isAvailable": true,
+    "rating": 4.8,
+    "reviewCount": 46,
+    "priceSource": "Tradeline Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-earpods-usbc",
+    "name": "سماعة آبل إيربودز السلكية الأصلية بمنفذ USB-C (Apple EarPods USB-C)",
+    "nameEnglish": "Apple EarPods with USB-C Connector",
+    "brand": "Apple",
+    "category": "earbuds",
+    "condition": "new",
+    "price": 950,
+    "originalPrice": 1100,
+    "discountPercentage": 14,
+    "description": "سماعة آبل السلكية الأصلية الشهيرة بمنفذ Type-C المباشر. صوت نقي وعالي الجودة يدعم الصوت عالي الدقة Lossless Audio، مع ميكروفون نقي جداً للمكالمات وأزرار تحكم في الصوت والرد.",
+    "shortDescription": "سماعة آبل سلكية أصلية Type-C مع مايك مكالمات استثنائي وصوت Lossless.",
+    "specs": {
+      "المنفذ": "USB-C مخصص لسلسلة iPhone 16 و 15 وأجهزة الآيباد والماك",
+      "الصوت": "صوت عالي الدقة Lossless Audio نقي",
+      "الميكروفون": "ميكروفون مدمج نقي جداً لعزل الضوضاء أثناء المكالمات الصوتية وتسجيل الفويس نوتس"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 80,
+    "isAvailable": true,
+    "isFeatured": true,
+    "rating": 4.9,
+    "reviewCount": 380,
+    "priceSource": "B.TECH / Tradeline Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-earpods-lightning",
+    "name": "سماعة آبل إيربودز السلكية الأصلية بمنفذ Lightning (Apple EarPods Lightning)",
+    "nameEnglish": "Apple EarPods with Lightning Connector",
+    "brand": "Apple",
+    "category": "earbuds",
+    "condition": "new",
+    "price": 850,
+    "originalPrice": 990,
+    "discountPercentage": 14,
+    "description": "سماعة آبل السلكية الأصلية بمنفذ لايتنينج لهواتف iPhone 14 و 13 و 12 و 11 وسلسلة X. أفضل جودة مايك مكالمات بصوت طبيعي بدون تأخير.",
+    "shortDescription": "سماعة آبل سلكية أصلية لايتنينج مع مايك مكالمات نقي.",
+    "specs": {
+      "المنفذ": "Lightning",
+      "الميكروفون": "مدمج مع أزرار تحكم"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 65,
+    "isAvailable": true,
+    "rating": 4.8,
+    "reviewCount": 240,
+    "priceSource": "Tradeline Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "airpods-pro-2-usbc",
+    "name": "سماعة آبل إيربودز برو 2 الأصلية بمنفذ USB-C (AirPods Pro 2 USB-C)",
+    "nameEnglish": "Apple AirPods Pro (2nd generation) with MagSafe Case (USB-C)",
+    "brand": "Apple",
+    "category": "earbuds",
+    "condition": "new",
+    "price": 10500,
+    "originalPrice": 12000,
+    "discountPercentage": 12,
+    "description": "قمة الصوتيات من آبل مع معالج H2 المتطور. عزل ضوضاء نشط أقوى بمرتين، نمط شفافية الصوت المتكيف، صوت مكاني مخصص يحيط بك مع تتبع الرأس، وعلبة شحن MagSafe بمنفذ USB-C وسماعة مدمجة للعثور عليها.",
+    "shortDescription": "سماعة آبل برو 2 أصلية Type-C مع أقوى عزل ضوضاء ANC وبطارية تصل حتى 30 ساعة.",
+    "specs": {
+      "المعالج": "شريحة Apple H2 للصوت وشريحة U1 في العلبة للتتبع الدقيق",
+      "العزل": "عزل ضوضاء نشط مضاعف (Active Noise Cancellation) ونمط الشفافية التكيفية",
+      "الصوت": "صوت مكاني مخصص Spatial Audio مع تتبع ديناميكي للرأس",
+      "مقاومة الماء": "معيار IP54 لمقاومة العرق والماء للسماعات والعلبة",
+      "الشحن": "علبة MagSafe تدعم منفذ USB-C والشحن اللاسلكي وشاحن Apple Watch",
+      "البطارية": "حتى 6 ساعات استماع متواصل و30 ساعة مع علبة الشحن"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 25,
+    "isAvailable": true,
+    "isFeatured": true,
+    "rating": 5.0,
+    "reviewCount": 412,
+    "tags": [
+      "Apple",
+      "AirPods Pro",
+      "USB-C",
+      "عزل ضوضاء",
+      "أصلي"
+    ],
+    "priceSource": "الموزعون المعتمدون في مصر (Tradeline / B.TECH / Raya)",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "officialWarranty": "ضمان سنة معتمد من الوكيل الرسمي",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "airpods-4-anc",
+    "name": "سماعة آبل إيربودز 4 بخاصية عزل الضوضاء النشط (AirPods 4 with ANC)",
+    "nameEnglish": "Apple AirPods 4 with Active Noise Cancellation",
+    "brand": "Apple",
+    "category": "earbuds",
+    "condition": "new",
+    "price": 8500,
+    "originalPrice": 9500,
+    "discountPercentage": 11,
+    "description": "الجيل الجديد كلياً من سماعات آبل بتصميم مفتوح ومريح للغاية، ولأول مرة مع ميزة عزل الضوضاء النشط والشفافية والصوت المتكيف، مع علبة شحن لاسلكية فائقة الصغر بمنفذ USB-C وسماعة Find My.",
+    "shortDescription": "سماعة إيربودز 4 الجديدة كلياً بعزل الضوضاء النشط وتصميم مريح بدون جلد.",
+    "specs": {
+      "المعالج": "شريحة Apple H2",
+      "الميزة": "أول سماعة بتصميم مفتوح تدعم Active Noise Cancellation والصوت التكيفي",
+      "العلبة": "أصغر علبة شحن في تاريخ AirPods مع شحن لاسلكي ومنفذ USB-C",
+      "البطارية": "حتى 30 ساعة مع علبة الشحن"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أبيض",
+        "nameEnglish": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 30,
+    "isAvailable": true,
+    "isFeatured": true,
+    "isNewArrival": true,
+    "rating": 4.9,
+    "reviewCount": 98,
+    "priceSource": "Tradeline Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "airpods-max-usbc",
+    "name": "سماعة الرأس الفاخرة آبل إيربودز ماكس USB-C (AirPods Max USB-C)",
+    "nameEnglish": "Apple AirPods Max with USB-C",
+    "brand": "Apple",
+    "category": "earbuds",
+    "condition": "new",
+    "price": 28500,
+    "originalPrice": 32000,
+    "discountPercentage": 11,
+    "description": "أعلى قمة في نقاء الصوت اللاسلكي الفاخر. وسائد أذن مصممة صوتياً بإتقان، هيكل ألومنيوم أنيق مع تاج رقمي Digital Crown للتحكم، عزل ضوضاء استثنائي ومنفذ شحن USB-C الجديد.",
+    "shortDescription": "سماعة الرأس الأيقونية الفاخرة من آبل بمنفذ Type-C وخامات ألومنيوم.",
+    "specs": {
+      "المعالج": "شريحتي Apple H1 مزدوجة لمعالجة الصوت الحسابي",
+      "الخامات": "ألومنيوم مؤكسد، قوس رأس شبكي جيد التهوية، ستانلس ستيل",
+      "الشحن": "منفذ USB-C",
+      "البطارية": "20 ساعة استماع متواصل مع تفعيل عزل الضوضاء النشط والصوت المكاني"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "سماء الليل",
+        "nameEnglish": "Midnight",
+        "hex": "#1F2022"
+      },
+      {
+        "name": "ضوء النجوم",
+        "nameEnglish": "Starlight",
+        "hex": "#FAF7F2"
+      },
+      {
+        "name": "أزرق",
+        "nameEnglish": "Blue",
+        "hex": "#4C6B8B"
+      },
+      {
+        "name": "برتقالي",
+        "nameEnglish": "Orange",
+        "hex": "#D96C43"
+      },
+      {
+        "name": "أرجواني",
+        "nameEnglish": "Purple",
+        "hex": "#8C7B9E"
+      }
+    ],
+    "stock": 8,
+    "isAvailable": true,
+    "isFeatured": true,
+    "rating": 5.0,
+    "reviewCount": 64,
+    "priceSource": "Tradeline / B.TECH Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-iphone-16-silicone-case",
+    "name": "جراب آبل الأصلي سيليكون ماج سيف لآيفون 16 / 16 برو (Apple Silicone Case)",
+    "nameEnglish": "iPhone 16 / 16 Pro Silicone Case with MagSafe",
+    "brand": "Apple",
+    "category": "cases",
+    "condition": "new",
+    "price": 2450,
+    "originalPrice": 2800,
+    "discountPercentage": 12,
+    "description": "جراب آبل السيليكون الأصلي مع ماج سيف. ملمس ناعم كالحرير من الخارج مع بطانة داخلية ناعمة من الألياف الدقيقة تحمي ظهر الهاتف بالكامل، مع فتحة مخصصة لزر التحكم في الكاميرا Camera Control الجديد.",
+    "shortDescription": "جراب سيليكون أصلي من آبل يدعم ماج سيف وزر الكاميرا الجديد.",
+    "specs": {
+      "الخامة": "سيليكون فائق النعومة وبطانة مايكروفايبر داخلية",
+      "الميزة": "يدعم مغناطيس MagSafe ويوفر حماية متكاملة للشاشة وعدسات الكاميرا"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أزرق رمادي",
+        "nameEnglish": "Denim",
+        "hex": "#47596B"
+      },
+      {
+        "name": "أخضر بحري",
+        "nameEnglish": "Lake Green",
+        "hex": "#486B63"
+      },
+      {
+        "name": "رمادي فاتح",
+        "nameEnglish": "Stone Gray",
+        "hex": "#A29E9A"
+      },
+      {
+        "name": "أسود فخم",
+        "nameEnglish": "Black",
+        "hex": "#1F2022"
+      }
+    ],
+    "stock": 40,
+    "isAvailable": true,
+    "rating": 4.9,
+    "reviewCount": 110,
+    "priceSource": "Tradeline Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "apple-iphone-15-silicone-case",
+    "name": "جراب آبل الأصلي سيليكون ماج سيف لآيفون 15 / 15 برو (Apple Silicone Case)",
+    "nameEnglish": "iPhone 15 / 15 Pro Silicone Case with MagSafe",
+    "brand": "Apple",
+    "category": "cases",
+    "condition": "new",
+    "price": 2150,
+    "originalPrice": 2500,
+    "discountPercentage": 14,
+    "description": "جراب سيليكون أصلي ماج سيف لهواتف iPhone 15 و 15 Pro مع بطانة ألياف دقيقة وحماية قوية من السقطات.",
+    "shortDescription": "جراب سيليكون أصلي ماج سيف لسلسلة آيفون 15.",
+    "specs": {
+      "الخامة": "سيليكون أصلي وبطانة مايكروفايبر",
+      "الميزة": "MagSafe مدمج"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=800&q=80"
+    ],
+    "colors": [
+      {
+        "name": "أسود",
+        "nameEnglish": "Black",
+        "hex": "#1F2022"
+      },
+      {
+        "name": "أزرق عاصف",
+        "nameEnglish": "Storm Blue",
+        "hex": "#3A4D5C"
+      },
+      {
+        "name": "طين فخاري",
+        "nameEnglish": "Clay",
+        "hex": "#9B8A80"
+      }
+    ],
+    "stock": 35,
+    "isAvailable": true,
+    "rating": 4.8,
+    "reviewCount": 85,
+    "priceSource": "B.TECH Egypt",
+    "priceUpdatedAt": "نوفمبر 2026",
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  }
+]
